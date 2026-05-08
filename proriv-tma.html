@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ПРОРЫВ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@font-face { font-family:'SFPro'; src:url('fonts/SFPro-Regular.otf'); font-weight:400; }
+@font-face { font-family:'SFPro'; src:url('fonts/SFPro-Medium.otf'); font-weight:500; }
+@font-face { font-family:'SFPro'; src:url('fonts/SFPro-Semibold.otf'); font-weight:600; }
+@font-face { font-family:'SFPro'; src:url('fonts/SFPro-Bold.otf'); font-weight:700; }
+@font-face { font-family:'SFPro'; src:url('fonts/SFPro-Black.otf'); font-weight:900; }
+
+:root {
+  --bg:    #0C0C0C;
+  --bg2:   #141414;
+  --bg3:   #1C1C1C;
+  --bg4:   #242424;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text:  #FFFFFF;
+  --text2: rgba(255,255,255,0.5);
+  --text3: rgba(255,255,255,0.25);
+  --red:   #E8192C;
+  --red2:  rgba(232,25,44,0.15);
+  --red3:  rgba(232,25,44,0.06);
+  --tab-h: 64px;
+  --hdr-h: 52px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+body{
+  font-family:'SFPro',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;
+  font-size:14px;
+}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;min-height:100vh}
+.screen.active{display:flex}
+
+/* HEADER */
+.hdr{
+  position:sticky;top:0;z-index:100;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  height:var(--hdr-h);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;
+}
+.hdr-logo svg{height:18px;width:auto}
+.hdr-title{font-size:15px;font-weight:600;position:absolute;left:50%;transform:translateX(-50%)}
+.hdr-btn{
+  width:34px;height:34px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:14px;color:var(--text2);transition:all .15s;
+}
+.hdr-btn:active{transform:scale(.92)}
+
+/* TABS */
+.tabs{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  height:var(--tab-h);
+  background:rgba(12,12,12,.95);
+  border-top:1px solid var(--border);
+  display:flex;
+  padding-bottom:env(safe-area-inset-bottom,0);
+  backdrop-filter:blur(20px);
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;
+  cursor:pointer;transition:all .2s;
+  color:var(--text3);font-size:10px;font-weight:500;letter-spacing:.2px;
+}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;transition:all .2s}
+.tab.active{color:var(--red)}
+.tab.active svg{stroke:var(--red)}
+.tab:active{opacity:.7}
+
+/* CONTENT */
+.content{
+  flex:1;overflow-y:auto;
+  padding:16px 16px calc(var(--tab-h) + 16px);
+  -webkit-overflow-scrolling:touch;
+}
+
+/* CARDS */
+.card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:14px;padding:16px;
+}
+.card+.card{margin-top:8px}
+.card-press{cursor:pointer;transition:all .2s}
+.card-press:active{transform:scale(.985);opacity:.85}
+
+/* SECTION LABEL */
+.sec{
+  font-size:11px;font-weight:600;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--text3);
+  margin:20px 0 10px;
+}
+.sec:first-child{margin-top:0}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:14px;padding:14px;
+}
+.stat-val{font-size:26px;font-weight:700;line-height:1;margin-bottom:3px}
+.stat-lbl{font-size:11px;color:var(--text2)}
+.stat-chg{font-size:11px;font-weight:600;margin-top:4px;color:var(--red)}
+
+/* BADGE */
+.badge{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:3px 8px;border-radius:100px;
+  font-size:11px;font-weight:600;letter-spacing:.2px;
+}
+.b-red{background:var(--red2);color:var(--red)}
+.b-gray{background:var(--bg3);color:var(--text2)}
+.b-white{background:rgba(255,255,255,.1);color:var(--text)}
+.b-gold{background:rgba(255,184,0,.15);color:#FFB800}
+
+/* BTNS */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 20px;border-radius:12px;
+  font-family:'SFPro',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;border:none;transition:all .15s;letter-spacing:.2px;
+  width:100%;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--red);color:#fff}
+.btn-sec{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-ghost{background:transparent;color:var(--red);border:1px solid rgba(232,25,44,.3)}
+.btn-sm{padding:8px 14px;font-size:12px;border-radius:9px;width:auto}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:12px 0}
+
+/* AVATAR */
+.ava{
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:700;flex-shrink:0;
+}
+.ava-sm{width:36px;height:36px;font-size:13px;background:var(--red2);color:var(--red)}
+.ava-md{width:48px;height:48px;font-size:16px;background:var(--red2);color:var(--red)}
+.ava-lg{width:72px;height:72px;font-size:22px;background:var(--red2);color:var(--red)}
+
+/* PROGRESS */
+.prog{height:3px;background:var(--bg4);border-radius:100px;overflow:hidden}
+.prog-fill{height:100%;background:var(--red);border-radius:100px}
+
+/* LIST ITEM */
+.li{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 0;border-bottom:1px solid var(--border);
+}
+.li:last-child{border-bottom:none}
+.li-info{flex:1;min-width:0}
+.li-title{font-size:14px;font-weight:600}
+.li-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.li-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+
+/* INPUT */
+.inp-grp{margin-bottom:12px}
+.inp-lbl{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:5px;letter-spacing:.3px;text-transform:uppercase}
+.inp{
+  width:100%;background:var(--bg3);border:1px solid var(--border);
+  border-radius:11px;padding:11px 14px;
+  color:var(--text);font-family:'SFPro',sans-serif;font-size:14px;
+  outline:none;transition:border-color .2s;
+}
+.inp:focus{border-color:rgba(232,25,44,.5)}
+.inp::placeholder{color:var(--text3)}
+textarea.inp{resize:none}
+
+/* PILL TABS */
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:14px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{
+  flex-shrink:0;padding:7px 14px;border-radius:100px;
+  font-size:13px;font-weight:600;border:1px solid var(--border);
+  background:transparent;color:var(--text2);cursor:pointer;transition:all .15s;
+}
+.pill.active{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* CHART */
+.chart{display:flex;align-items:flex-end;gap:5px}
+.bar-w{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:4px 4px 0 0;background:var(--bg4);min-height:4px}
+.bar.on{background:var(--red)}
+.bar-lbl{font-size:9px;color:var(--text3)}
+
+/* MODAL */
+.overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.85);
+  display:none;align-items:flex-end;
+  backdrop-filter:blur(6px);
+}
+.overlay.open{display:flex}
+.modal{
+  width:100%;background:var(--bg2);
+  border-radius:20px 20px 0 0;border:1px solid var(--border);border-bottom:none;
+  max-height:88vh;overflow-y:auto;
+  padding:8px 16px 32px;
+  animation:slideUp .28s cubic-bezier(.32,1.2,.42,1);
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--bg4);border-radius:100px;margin:10px auto 18px}
+.modal-title{font-size:20px;font-weight:700;margin-bottom:16px}
+
+/* HERO */
+.hero{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:16px;padding:20px;position:relative;overflow:hidden;
+  margin-bottom:14px;
+}
+.hero-glow{
+  position:absolute;top:-60px;right:-60px;
+  width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,25,44,.18) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:calc(var(--tab-h) + 10px);left:16px;right:16px;
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:12px;padding:12px 16px;
+  font-size:13px;font-weight:500;color:var(--text);
+  display:flex;align-items:center;gap:10px;z-index:999;
+  transform:translateY(120%);transition:transform .28s cubic-bezier(.32,1.2,.42,1);
+}
+.toast.show{transform:translateY(0)}
+
+/* ANNOUNCE TARGET */
+.ann-tgt{
+  display:flex;align-items:center;gap:10px;
+  padding:12px;border-radius:12px;border:1px solid var(--border);
+  background:var(--bg3);cursor:pointer;transition:all .2s;margin-bottom:8px;
+}
+.ann-tgt.sel{border-color:var(--red);background:var(--red3)}
+.ann-check{
+  width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);
+  flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center;
+  font-size:10px;
+}
+.ann-tgt.sel .ann-check{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+
+/* ADMIN BANNER */
+.admin-bar{
+  background:var(--red3);border:1px solid rgba(232,25,44,.2);
+  border-radius:10px;padding:9px 12px;
+  display:flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:600;color:var(--red);margin-bottom:14px;
+}
+
+/* ── CALENDAR ── */
+.cal-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.cal-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;border-bottom:1px solid var(--border);
+}
+.cal-nav{
+  width:30px;height:30px;border-radius:50%;background:var(--bg3);
+  border:none;color:var(--text2);font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;
+}
+.cal-nav:active{transform:scale(.9)}
+.cal-month{font-size:15px;font-weight:600}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:0}
+.cal-dow{
+  font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.5px;
+  text-align:center;padding:10px 0 6px;
+}
+.cal-day{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  font-size:13px;cursor:pointer;position:relative;transition:all .15s;
+  border-radius:50%;margin:2px auto;width:32px;
+}
+.cal-day:active{background:var(--bg4)}
+.cal-day.other{color:var(--text3)}
+.cal-day.today{font-weight:700;color:var(--red)}
+.cal-day.has-event::after{
+  content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+  width:4px;height:4px;border-radius:50%;background:var(--red);
+}
+.cal-day.selected{background:var(--red);color:#fff;font-weight:700}
+.cal-day.selected::after{display:none}
+.cal-grid-wrap{padding:4px 8px 10px}
+
+/* EVENT CARD */
+.ev-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;cursor:pointer;transition:all .2s;
+}
+.ev-card+.ev-card{margin-top:8px}
+.ev-card:active{transform:scale(.985);opacity:.85}
+.ev-stripe{height:4px;background:var(--red)}
+.ev-body{padding:14px}
+.ev-date{font-size:11px;color:var(--red);font-weight:600;letter-spacing:.5px;margin-bottom:5px}
+.ev-title{font-size:16px;font-weight:700;line-height:1.3;margin-bottom:8px}
+.ev-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text2)}
+
+/* ECO */
+.eco-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eco-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:14px;padding:16px 14px;
+  display:flex;flex-direction:column;gap:10px;
+  cursor:pointer;transition:all .2s;
+}
+.eco-card:active{transform:scale(.96);border-color:var(--border2)}
+.eco-icon{font-size:24px}
+.eco-t{font-size:13px;font-weight:700}
+.eco-s{font-size:11px;color:var(--text2)}
+
+/* PROFILE RANK */
+.rank-bar{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px;
+}
+.rank-item{
+  padding:12px 8px;text-align:center;
+  border-right:1px solid var(--border);
+}
+.rank-item:last-child{border-right:none}
+.rank-val{font-size:22px;font-weight:700;color:var(--red);line-height:1}
+.rank-lbl{font-size:10px;color:var(--text2);margin-top:3px}
+
+.flex{display:flex;align-items:center}
+.gap8{gap:8px}.gap12{gap:12px}
+.jb{justify-content:space-between}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.f1{flex:1}
+.fw7{font-weight:700}
+.fs12{font-size:12px}.fs13{font-size:13px}.fs15{font-size:15px}
+.c2{color:var(--text2)}.c3{color:var(--text3)}.cr{color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- ══ ЭКРАН: ЭКОСИСТЕМА ══ -->
+<div class="screen active" id="screen-eco">
+  <div class="hdr">
+    <div class="hdr-logo"><svg viewBox="0 0 254 35" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:18px"><path d="M8.7924 34.1752H0V5.14151H33.078V11.1431H33.0393V34.1752H24.2081V11.1431H8.7924V34.1752Z" fill="white"/><path d="M63.566 16.716C63.5919 16.6381 63.6048 16.5212 63.6048 16.3653V14.1439C63.5789 14.0919 63.566 14.04 63.566 13.988C63.566 13.9101 63.5531 13.8451 63.5273 13.7932V13.7542C63.5273 13.6762 63.5015 13.5593 63.4498 13.4034V13.3645C63.3982 13.2086 63.3595 13.1047 63.3336 13.0527C63.3336 13.0267 63.3207 13.0007 63.2949 12.9748L63.1787 12.7409C63.1271 12.689 63.0883 12.637 63.0625 12.585C63.0367 12.5331 63.0109 12.4811 62.985 12.4292L62.8688 12.3122C62.8172 12.2603 62.7785 12.2083 62.7526 12.1564C62.701 12.1304 62.6364 12.0784 62.559 12.0005C62.5332 12.0005 62.4944 11.9745 62.4428 11.9225C61.7456 11.4029 60.6611 11.1431 59.1892 11.1431H44.0833V19.6389H59.9251C59.9768 19.6389 60.0413 19.6389 60.1188 19.6389C60.1963 19.6129 60.2608 19.5999 60.3125 19.5999H60.3899C60.5965 19.5739 60.7902 19.5349 60.9709 19.483C61.1775 19.431 61.3582 19.3791 61.5132 19.3271H61.5907C62.1587 19.1452 62.6235 18.8205 62.985 18.3528C63.0367 18.3008 63.0625 18.2619 63.0625 18.2359C63.0883 18.2099 63.1271 18.1709 63.1787 18.119V18.041C63.3336 17.8332 63.4498 17.5474 63.5273 17.1837V17.1057C63.5531 17.0538 63.566 16.9498 63.566 16.794V16.716Z" fill="white"/><path d="M71.3126 12.4292V17.7682C71.3126 17.8981 71.3126 18.041 71.3126 18.1969C71.3126 18.3268 71.2997 18.4567 71.2739 18.5866V18.7815C71.2481 18.9114 71.2223 19.0413 71.1964 19.1712C71.1964 19.3011 71.1835 19.431 71.1577 19.5609C71.1577 19.5869 71.1448 19.6129 71.119 19.6389C71.119 19.6389 71.119 19.6519 71.119 19.6778C70.964 20.4313 70.7058 21.1328 70.3443 21.7823C70.3185 21.8083 70.3056 21.8342 70.3056 21.8602C70.3056 21.8602 70.2927 21.8732 70.2668 21.8992C70.2152 22.0031 70.1506 22.107 70.0732 22.211C70.0215 22.2889 69.957 22.3798 69.8795 22.4838L69.7633 22.6007C69.1694 23.3282 68.3689 23.9517 67.3619 24.4713C67.3102 24.4713 67.2586 24.4973 67.2069 24.5493C67.0262 24.6532 66.7809 24.7441 66.471 24.8221C66.471 24.8221 66.4194 24.848 66.3161 24.9C65.5156 25.1598 64.5989 25.3547 63.566 25.4846C63.5402 25.5105 63.5015 25.5235 63.4498 25.5235C63.2691 25.5495 63.1012 25.5625 62.9463 25.5625C62.7914 25.5625 62.6235 25.5755 62.4428 25.6015H62.2104C62.0296 25.6275 61.8489 25.6405 61.6681 25.6405C61.4874 25.6405 61.3066 25.6405 61.1259 25.6405H44.0833V34.1752H35.2909V5.14151H60.7385V5.18049C64.1212 5.10254 66.7292 5.72608 68.5626 7.05111C68.6659 7.15503 68.7433 7.21999 68.795 7.24597C69.0016 7.40185 69.1565 7.53176 69.2598 7.63568C69.3114 7.68764 69.3631 7.7526 69.4147 7.83054C69.4664 7.8825 69.518 7.93446 69.5697 7.98642L69.8408 8.25922C69.9957 8.46707 70.099 8.62296 70.1506 8.72688C70.2023 8.77884 70.2539 8.85678 70.3056 8.96071C70.3572 9.06463 70.4089 9.16856 70.4605 9.27248C70.5122 9.35042 70.5638 9.45435 70.6154 9.58425C70.6413 9.61023 70.6542 9.63621 70.6542 9.66219C70.6542 9.68817 70.6671 9.71415 70.6929 9.74013C70.7446 9.87004 70.7833 9.98695 70.8091 10.0909C70.8608 10.1948 70.9124 10.3117 70.964 10.4416C70.964 10.5196 70.9769 10.5715 71.0028 10.5975C71.0544 10.7274 71.0802 10.8703 71.0802 11.0262C71.1061 11.1561 71.1319 11.286 71.1577 11.4159C71.1835 11.4419 71.1964 11.4679 71.1964 11.4938C71.2223 11.6497 71.2352 11.8056 71.2352 11.9615C71.261 12.1174 71.2739 12.2733 71.2739 12.4292H71.3126Z" fill="white"/><path d="M102.172 22.0551C102.198 21.9512 102.211 21.8472 102.211 21.7433C102.211 21.6394 102.211 21.5355 102.211 21.4315V17.4175C102.185 17.2876 102.172 17.1707 102.172 17.0668C102.172 16.9628 102.159 16.8589 102.133 16.755V16.677C102.107 16.5471 102.082 16.4432 102.056 16.3653C102.03 16.2613 102.004 16.1574 101.978 16.0535C101.978 16.0275 101.965 16.0145 101.94 16.0145C101.94 15.9885 101.94 15.9626 101.94 15.9366C101.914 15.7807 101.849 15.6118 101.746 15.43C101.746 15.378 101.733 15.352 101.707 15.352C101.707 15.326 101.707 15.3001 101.707 15.2741C101.604 15.0662 101.526 14.9233 101.475 14.8454C101.449 14.7934 101.423 14.7674 101.397 14.7674C101.397 14.7415 101.384 14.7025 101.359 14.6505C101.255 14.4946 101.165 14.3777 101.087 14.2998C101.036 14.2218 100.971 14.1569 100.894 14.1049C100.842 14.027 100.765 13.9361 100.661 13.8321C100.61 13.7542 100.506 13.6633 100.352 13.5593C100.274 13.4814 100.209 13.4294 100.158 13.4034C98.8667 12.4421 96.9043 11.9615 94.2704 11.9615H90.0485C89.9194 11.9615 89.7774 11.9745 89.6225 12.0005C89.4934 12.0005 89.3642 12.0005 89.2351 12.0005H89.0802C88.9511 12.0265 88.822 12.0394 88.6929 12.0394C88.5638 12.0394 88.4346 12.0524 88.3055 12.0784H88.2281C87.8407 12.1304 87.4663 12.1953 87.1048 12.2733C86.7691 12.3252 86.4464 12.4162 86.1365 12.5461C86.1107 12.5461 86.0848 12.5591 86.059 12.585C86.059 12.585 86.0461 12.585 86.0203 12.585C85.917 12.637 85.8266 12.676 85.7492 12.702C85.6717 12.7279 85.5813 12.7669 85.478 12.8189C85.4522 12.8189 85.4264 12.8319 85.4006 12.8578C85.4006 12.8578 85.3876 12.8578 85.3618 12.8578C84.6388 13.1956 84.0449 13.6633 83.5801 14.2608L83.4639 14.3777C83.4123 14.4297 83.3606 14.4946 83.309 14.5726C83.2832 14.6505 83.2444 14.7155 83.1928 14.7674C83.167 14.8194 83.154 14.8454 83.154 14.8454C82.9216 15.2611 82.7151 15.7937 82.5343 16.4432V16.5601C82.5085 16.664 82.4827 16.755 82.4568 16.8329C82.4568 16.9109 82.4568 17.0018 82.4568 17.1057C82.4568 17.1837 82.4439 17.2356 82.4181 17.2616V21.8992C82.4181 22.0291 82.4181 22.146 82.4181 22.2499C82.4439 22.3539 82.4698 22.4708 82.4956 22.6007V22.6786C82.5472 22.9384 82.5989 23.1333 82.6505 23.2632C82.6505 23.3152 82.6634 23.3541 82.6892 23.3801C82.7151 23.484 82.7409 23.575 82.7667 23.6529C82.7925 23.7309 82.8313 23.8218 82.8829 23.9257C82.8829 23.9517 82.8829 23.9777 82.8829 24.0037C82.9087 24.0037 82.9216 24.0166 82.9216 24.0426C83.0249 24.2505 83.1024 24.3934 83.154 24.4713C83.1799 24.5233 83.1928 24.5622 83.1928 24.5882C83.2186 24.5882 83.2444 24.6142 83.2702 24.6662C83.3735 24.8221 83.4639 24.939 83.5414 25.0169C83.5672 25.0689 83.593 25.1078 83.6188 25.1338C83.6447 25.1598 83.6705 25.1988 83.6963 25.2507C83.7996 25.3547 83.89 25.4326 83.9674 25.4846C84.0191 25.5625 84.1224 25.6534 84.2773 25.7574C84.3548 25.8353 84.4193 25.8873 84.471 25.9133C85.8137 26.9005 87.7762 27.3812 90.3584 27.3552H94.5803C94.7094 27.3552 94.8385 27.3552 94.9676 27.3552C95.1226 27.3292 95.2646 27.3162 95.3937 27.3162H95.5486C95.6777 27.3162 95.8068 27.3162 95.9359 27.3162C96.0651 27.2902 96.1942 27.2643 96.3233 27.2383H96.4007C97.1754 27.1603 97.8726 27.0045 98.4923 26.7706C98.544 26.7706 98.5827 26.7576 98.6085 26.7317C98.686 26.6797 98.7635 26.6537 98.8409 26.6537C98.9442 26.6277 99.0475 26.5888 99.1508 26.5368C99.1766 26.5108 99.1895 26.4978 99.1895 26.4978C99.2153 26.4978 99.2412 26.4848 99.267 26.4589C99.99 26.1211 100.584 25.6534 101.049 25.0559L101.126 24.9779C101.178 24.9 101.229 24.835 101.281 24.7831C101.333 24.7051 101.384 24.6272 101.436 24.5493C101.462 24.4973 101.475 24.4713 101.475 24.4713C101.733 24.0037 101.927 23.471 102.056 22.8735C102.082 22.8475 102.094 22.8085 102.094 22.7566C102.146 22.5487 102.172 22.3669 102.172 22.211V22.0551ZM110.964 15.43V15.5079L111.003 22.9904C111.003 23.1982 110.99 23.3931 110.964 23.575C110.964 23.7568 110.951 23.9517 110.926 24.1595V24.4713C110.9 24.6532 110.874 24.835 110.848 25.0169C110.848 25.1728 110.822 25.3417 110.771 25.5235C110.745 25.5755 110.732 25.6405 110.732 25.7184C110.525 26.7836 110.151 27.7839 109.609 28.7192C109.583 28.7452 109.557 28.7712 109.531 28.7971C109.531 28.8231 109.518 28.8491 109.492 28.8751C109.415 29.005 109.338 29.1349 109.26 29.2648C109.183 29.3947 109.092 29.5246 108.989 29.6545C108.911 29.7324 108.86 29.7974 108.834 29.8494C107.982 30.9146 106.846 31.7979 105.426 32.4994C105.322 32.5514 105.245 32.5774 105.193 32.5774C105.012 32.6553 104.832 32.7332 104.651 32.8112C104.496 32.8891 104.328 32.9541 104.147 33.006C104.096 33.032 104.057 33.045 104.031 33.045C104.031 33.045 104.005 33.058 103.954 33.084C103.36 33.2918 102.74 33.4737 102.094 33.6296C101.449 33.7595 100.765 33.8634 100.042 33.9414C99.99 33.9673 99.9254 33.9803 99.848 33.9803L98.4536 34.0972H98.105C97.8468 34.1232 97.5886 34.1492 97.3303 34.1752C97.0979 34.1752 96.8397 34.1752 96.5557 34.1752H88.6154C83.735 34.2271 80.0296 33.3308 77.499 31.4862C77.4474 31.4342 77.3828 31.3822 77.3054 31.3303C77.2537 31.2783 77.2021 31.2263 77.1504 31.1744C77.0471 31.0964 76.9439 31.0185 76.8406 30.9406C76.7631 30.8626 76.6727 30.7717 76.5694 30.6678C76.4661 30.5898 76.3758 30.5119 76.2983 30.4339C76.2467 30.356 76.1821 30.2651 76.1046 30.1611C76.053 30.1092 75.9884 30.0572 75.911 30.0052C75.8593 29.9273 75.8077 29.8494 75.756 29.7714C75.6527 29.6415 75.5624 29.5246 75.4849 29.4207C75.4074 29.3168 75.33 29.1998 75.2525 29.0699C75.2009 29.018 75.1621 28.966 75.1363 28.914C75.1363 28.8621 75.1105 28.8101 75.0588 28.7582C74.9814 28.6283 74.9039 28.4984 74.8264 28.3684C74.749 28.2126 74.6844 28.0567 74.6328 27.9008L74.5166 27.667C74.4391 27.5111 74.3616 27.3552 74.2842 27.1993C74.2325 27.0174 74.1809 26.8356 74.1292 26.6537C74.1292 26.6277 74.1163 26.6017 74.0905 26.5758C74.0905 26.5498 74.0905 26.5108 74.0905 26.4589C74.0389 26.277 73.9872 26.0951 73.9356 25.9133C73.9098 25.7314 73.871 25.5365 73.8194 25.3287V25.1728C73.7677 24.9649 73.729 24.7571 73.7032 24.5493C73.7032 24.3154 73.6903 24.0946 73.6645 23.8867V23.8478L73.6257 16.3263C73.6257 16.1184 73.6257 15.9236 73.6257 15.7417C73.6515 15.5599 73.6645 15.365 73.6645 15.1572C73.6903 15.1052 73.7032 15.0143 73.7032 14.8844C73.729 14.6765 73.7419 14.4946 73.7419 14.3388C73.7677 14.1569 73.8065 13.975 73.8581 13.7932C73.8581 13.7412 73.8581 13.7152 73.8581 13.7152C73.8839 13.6892 73.8969 13.6503 73.8969 13.5983C74.1293 12.5331 74.5037 11.5328 75.0201 10.5975C75.0718 10.5455 75.0976 10.4936 75.0976 10.4416C75.2009 10.3117 75.2912 10.1818 75.3687 10.0519C75.4462 9.922 75.5365 9.7921 75.6398 9.66219C75.7173 9.58425 75.769 9.5193 75.7948 9.46734C76.6727 8.37614 77.8089 7.50578 79.2033 6.85625L79.4357 6.73934C79.6164 6.6614 79.7843 6.58345 79.9392 6.50551C80.12 6.42757 80.3007 6.36262 80.4815 6.31066C80.5073 6.28467 80.5331 6.27168 80.5589 6.27168C80.5848 6.27168 80.6235 6.25869 80.6751 6.23271C81.269 6.02487 81.8888 5.85599 82.5343 5.72609C83.1799 5.5702 83.8641 5.45328 84.5872 5.37534C84.6388 5.37534 84.6646 5.37534 84.6646 5.37534C84.6905 5.34936 84.7292 5.33637 84.7808 5.33637L86.1752 5.21946H86.5238C86.782 5.19348 87.0273 5.18049 87.2597 5.18049C87.518 5.18049 87.7891 5.18049 88.0731 5.18049L96.0134 5.14151V5.18049C100.894 5.10254 104.586 5.98589 107.091 7.83054C107.194 7.90848 107.311 8.0124 107.44 8.14231C107.672 8.29819 107.879 8.46707 108.059 8.64894C108.137 8.72688 108.214 8.81781 108.292 8.92174C108.369 8.99968 108.447 9.07762 108.524 9.15557C108.576 9.20753 108.627 9.27248 108.679 9.35042C108.757 9.42836 108.821 9.49332 108.873 9.54528C108.976 9.67518 109.066 9.7921 109.144 9.89602C109.221 9.99994 109.299 10.1169 109.376 10.2468C109.402 10.2987 109.467 10.4026 109.57 10.5585C109.647 10.6884 109.725 10.8313 109.802 10.9872C109.88 11.1171 109.944 11.26 109.996 11.4159L110.112 11.6497C110.19 11.8056 110.254 11.9745 110.306 12.1564C110.383 12.3122 110.448 12.4811 110.5 12.663C110.5 12.7149 110.5 12.7539 110.5 12.7799C110.525 12.7799 110.538 12.8059 110.538 12.8578C110.59 13.0397 110.629 13.2216 110.654 13.4034C110.706 13.5853 110.758 13.7802 110.809 13.988V14.1439C110.861 14.3517 110.887 14.5726 110.887 14.8064C110.913 15.0143 110.939 15.2221 110.964 15.43Z" fill="white"/><path d="M152.753 11.1431H133.361V34.1752H124.529V11.1431H105.138V5.14151H152.753V11.1431Z" fill="white"/><path d="M182.667 11.1431H165.547V16.8719H181.776V22.8735H165.547V28.1736H183.055V34.1752H156.754V5.14151H182.667V11.1431Z" fill="white"/><path d="M229.638 28.1736C231.523 28.2256 232.427 27.3032 232.349 25.4066C232.427 23.536 231.523 22.6267 229.638 22.6786H212.557V28.1736H229.638ZM212.557 11.1431V16.677H228.128C230.013 16.729 230.916 15.8067 230.839 13.9101C230.916 12.0135 230.013 11.0911 228.128 11.1431H212.557ZM203.764 34.1752V5.14151H230.955C233.847 5.08955 236.016 5.79104 237.462 7.24597C238.934 8.7009 239.67 10.6754 239.67 13.1696C239.67 14.8584 239.425 16.1834 238.934 17.1447C238.443 18.106 237.759 18.8464 236.881 19.3661C238.198 19.7298 239.244 20.4313 240.019 21.4705C240.793 22.4838 241.181 24.0426 241.181 26.1471C241.181 27.3942 241 28.5243 240.638 29.5376C240.277 30.5249 239.722 31.3692 238.973 32.0707C238.25 32.7722 237.346 33.3178 236.261 33.7075C235.177 34.0713 233.912 34.2271 232.466 34.1752H203.764Z" fill="white"/></svg></div>
+    <span class="hdr-title">Экосистема</span>
+    <div style="width:34px"></div>
+  </div>
+  <div class="content">
+    <div class="hero">
+      <div class="hero-glow"></div>
+      <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;color:var(--red);text-transform:uppercase;margin-bottom:6px">Клубная вселенная</div>
+      <div style="font-size:22px;font-weight:700;line-height:1.2;margin-bottom:4px">Единственный в СНГ<br>Men's Club</div>
+      <div style="font-size:13px;color:var(--text2)">Место силы и роста для мужчин</div>
+    </div>
+
+    <div class="eco-grid">
+      <div class="eco-card" onclick="openEco('partners')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <div><div class="eco-t">Партнёры</div><div class="eco-s">12 компаний</div></div>
+      </div>
+      <div class="eco-card" onclick="openEco('residents')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <div><div class="eco-t">Резиденты</div><div class="eco-s">48 участников</div></div>
+      </div>
+      <div class="eco-card" onclick="openEco('merch')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.6"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <div><div class="eco-t">Мерч</div><div class="eco-s">8 позиций</div></div>
+      </div>
+      <div class="eco-card" onclick="openEco('podcasts')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.6"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <div><div class="eco-t">Подкасты</div><div class="eco-s">23 эпизода</div></div>
+      </div>
+    </div>
+
+    <div class="sec">Статьи</div>
+    <div class="card card-press" onclick="showToast('Открываем статью...')">
+      <div class="flex gap12">
+        <div style="width:48px;height:48px;background:var(--bg3);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="f1">
+          <div class="fw7 fs13" style="margin-bottom:3px">Как масштабировать нетворкинг в 2025</div>
+          <div class="fs12 c2">5 мин · 482 прочтения</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+    <div class="card card-press mt8" onclick="showToast('Открываем статью...')">
+      <div class="flex gap12">
+        <div style="width:48px;height:48px;background:var(--bg3);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div class="f1">
+          <div class="fw7 fs13" style="margin-bottom:3px">10 принципов клубной культуры</div>
+          <div class="fs12 c2">8 мин · 1.2К прочтений</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+    <div class="card card-press mt8" onclick="showToast('Открываем статью...')">
+      <div class="flex gap12">
+        <div style="width:48px;height:48px;background:var(--bg3);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.6"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <div class="f1">
+          <div class="fw7 fs13" style="margin-bottom:3px">Истории успеха резидентов</div>
+          <div class="fs12 c2">12 мин · 876 прочтений</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ЭКРАН: КАЛЕНДАРЬ ══ -->
+<div class="screen" id="screen-events">
+  <div class="hdr">
+    <div class="hdr-logo"><svg viewBox="0 0 254 35" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:18px"><path d="M8.7924 34.1752H0V5.14151H33.078V11.1431H33.0393V34.1752H24.2081V11.1431H8.7924V34.1752Z" fill="white"/><path d="M229.638 28.1736C231.523 28.2256 232.427 27.3032 232.349 25.4066C232.427 23.536 231.523 22.6267 229.638 22.6786H212.557V28.1736H229.638ZM212.557 11.1431V16.677H228.128C230.013 16.729 230.916 15.8067 230.839 13.9101C230.916 12.0135 230.013 11.0911 228.128 11.1431H212.557ZM203.764 34.1752V5.14151H230.955C233.847 5.08955 236.016 5.79104 237.462 7.24597C238.934 8.7009 239.67 10.6754 239.67 13.1696C239.67 14.8584 239.425 16.1834 238.934 17.1447C238.443 18.106 237.759 18.8464 236.881 19.3661C238.198 19.7298 239.244 20.4313 240.019 21.4705C240.793 22.4838 241.181 24.0426 241.181 26.1471C241.181 27.3942 241 28.5243 240.638 29.5376C240.277 30.5249 239.722 31.3692 238.973 32.0707C238.25 32.7722 237.346 33.3178 236.261 33.7075C235.177 34.0713 233.912 34.2271 232.466 34.1752H203.764Z" fill="white"/></svg></div>
+    <span class="hdr-title">Календарь</span>
+    <div class="hdr-btn" id="admin-add-btn" onclick="openModal('modal-add-event')" style="display:none">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </div>
+    <div class="hdr-btn" id="no-add-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+  </div>
+  <div class="content">
+    <!-- MINI CALENDAR -->
+    <div class="cal-wrap">
+      <div class="cal-hdr">
+        <button class="cal-nav" onclick="calNav(-1)">&#8249;</button>
+        <div class="cal-month" id="cal-month-label"></div>
+        <button class="cal-nav" onclick="calNav(1)">&#8250;</button>
+      </div>
+      <div class="cal-grid-wrap">
+        <div class="cal-grid" id="cal-dow-row">
+          <div class="cal-dow">ПН</div><div class="cal-dow">ВТ</div><div class="cal-dow">СР</div>
+          <div class="cal-dow">ЧТ</div><div class="cal-dow">ПТ</div><div class="cal-dow">СБ</div><div class="cal-dow">ВС</div>
+        </div>
+        <div class="cal-grid" id="cal-days"></div>
+      </div>
+    </div>
+
+    <div class="pills" id="ev-filters">
+      <div class="pill active" onclick="filterEv(this,'all')">Все</div>
+      <div class="pill" onclick="filterEv(this,'mine')">Я иду</div>
+      <div class="pill" onclick="filterEv(this,'free')">Есть места</div>
+    </div>
+
+    <div id="events-list"></div>
+  </div>
+</div>
+
+<!-- ══ ЭКРАН: ПРОФИЛЬ ══ -->
+<div class="screen" id="screen-profile">
+  <div class="hdr">
+    <div class="hdr-logo"><svg viewBox="0 0 254 35" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:18px"><path d="M8.7924 34.1752H0V5.14151H33.078V11.1431H33.0393V34.1752H24.2081V11.1431H8.7924V34.1752Z" fill="white"/><path d="M229.638 28.1736C231.523 28.2256 232.427 27.3032 232.349 25.4066C232.427 23.536 231.523 22.6267 229.638 22.6786H212.557V28.1736H229.638ZM212.557 11.1431V16.677H228.128C230.013 16.729 230.916 15.8067 230.839 13.9101C230.916 12.0135 230.013 11.0911 228.128 11.1431H212.557ZM203.764 34.1752V5.14151H230.955C233.847 5.08955 236.016 5.79104 237.462 7.24597C238.934 8.7009 239.67 10.6754 239.67 13.1696C239.67 14.8584 239.425 16.1834 238.934 17.1447C238.443 18.106 237.759 18.8464 236.881 19.3661C238.198 19.7298 239.244 20.4313 240.019 21.4705C240.793 22.4838 241.181 24.0426 241.181 26.1471C241.181 27.3942 241 28.5243 240.638 29.5376C240.277 30.5249 239.722 31.3692 238.973 32.0707C238.25 32.7722 237.346 33.3178 236.261 33.7075C235.177 34.0713 233.912 34.2271 232.466 34.1752H203.764Z" fill="white"/></svg></div>
+    <span class="hdr-title">Профиль</span>
+    <div class="hdr-btn" onclick="openModal('modal-edit-profile')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    </div>
+  </div>
+  <div class="content">
+    <div class="hero">
+      <div class="hero-glow"></div>
+      <div class="flex gap12" style="margin-bottom:16px">
+        <div class="ava ava-lg" style="font-size:24px">АК</div>
+        <div style="flex:1">
+          <div style="font-size:19px;font-weight:700;margin-bottom:6px">Алексей Козлов</div>
+          <span class="badge b-gold">Сержант</span>
+        </div>
+      </div>
+      <div class="rank-bar">
+        <div class="rank-item">
+          <div class="rank-val">24</div>
+          <div class="rank-lbl">Ивентов всего</div>
+        </div>
+        <div class="rank-item">
+          <div class="rank-val">4</div>
+          <div class="rank-lbl">Этот месяц</div>
+        </div>
+        <div class="rank-item">
+          <div class="rank-val">7</div>
+          <div class="rank-lbl">Прошлый мес.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">Личные данные</div>
+    <div class="card">
+      <div class="li">
+        <div style="width:32px;display:flex;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="1.6"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.39 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.71A16 16 0 0 0 15.29 16.09l.86-.86a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <div class="li-info"><div class="li-title">+7 900 123-45-67</div><div class="li-sub">Телефон</div></div>
+      </div>
+      <div class="li">
+        <div style="width:32px;display:flex;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="1.6"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="li-info"><div class="li-title">15 марта 1994</div><div class="li-sub">Дата рождения · 31 год</div></div>
+      </div>
+      <div class="li">
+        <div style="width:32px;display:flex;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="1.6"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+        </div>
+        <div class="li-info"><div class="li-title">Сержант</div><div class="li-sub">Статус в клубе</div></div>
+      </div>
+    </div>
+
+    <div class="sec">Соц. сети</div>
+    <div class="card">
+      <div class="li">
+        <div style="width:32px;display:flex;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="1.6"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </div>
+        <div class="li-info"><div class="li-title" style="color:var(--red)">@alex_kozlov</div><div class="li-sub">Telegram</div></div>
+      </div>
+      <div class="li">
+        <div style="width:32px;display:flex;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="1.6"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        </div>
+        <div class="li-info"><div class="li-title" style="color:var(--red)">@alex.k</div><div class="li-sub">Instagram</div></div>
+      </div>
+      <div class="li">
+        <div style="width:32px;display:flex;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="1.6"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        </div>
+        <div class="li-info"><div class="li-title" style="color:var(--red)">alexey-kozlov</div><div class="li-sub">LinkedIn</div></div>
+      </div>
+    </div>
+
+    <div class="sec">Активность — май 2025</div>
+    <div class="card">
+      <div class="flex jb" style="margin-bottom:8px">
+        <div class="fs13 fw7">Посещаемость</div>
+        <div class="fs13 fw7 cr">4 из 6</div>
+      </div>
+      <div class="prog"><div class="prog-fill" style="width:67%"></div></div>
+      <div class="chart mt12" style="height:72px">
+        <div class="bar-w"><div class="bar" style="height:55%"></div><div class="bar-lbl">Пн</div></div>
+        <div class="bar-w"><div class="bar on" style="height:100%"></div><div class="bar-lbl">Вт</div></div>
+        <div class="bar-w"><div class="bar" style="height:40%"></div><div class="bar-lbl">Ср</div></div>
+        <div class="bar-w"><div class="bar on" style="height:80%"></div><div class="bar-lbl">Чт</div></div>
+        <div class="bar-w"><div class="bar" style="height:25%"></div><div class="bar-lbl">Пт</div></div>
+        <div class="bar-w"><div class="bar on" style="height:90%"></div><div class="bar-lbl">Сб</div></div>
+        <div class="bar-w"><div class="bar on" style="height:65%"></div><div class="bar-lbl">Вс</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ЭКРАН: АНАЛИТИКА (ADMIN) ══ -->
+<div class="screen" id="screen-analytics">
+  <div class="hdr">
+    <div class="hdr-logo"><svg viewBox="0 0 254 35" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:18px"><path d="M8.7924 34.1752H0V5.14151H33.078V11.1431H33.0393V34.1752H24.2081V11.1431H8.7924V34.1752Z" fill="white"/><path d="M229.638 28.1736C231.523 28.2256 232.427 27.3032 232.349 25.4066C232.427 23.536 231.523 22.6267 229.638 22.6786H212.557V28.1736H229.638ZM212.557 11.1431V16.677H228.128C230.013 16.729 230.916 15.8067 230.839 13.9101C230.916 12.0135 230.013 11.0911 228.128 11.1431H212.557ZM203.764 34.1752V5.14151H230.955C233.847 5.08955 236.016 5.79104 237.462 7.24597C238.934 8.7009 239.67 10.6754 239.67 13.1696C239.67 14.8584 239.425 16.1834 238.934 17.1447C238.443 18.106 237.759 18.8464 236.881 19.3661C238.198 19.7298 239.244 20.4313 240.019 21.4705C240.793 22.4838 241.181 24.0426 241.181 26.1471C241.181 27.3942 241 28.5243 240.638 29.5376C240.277 30.5249 239.722 31.3692 238.973 32.0707C238.25 32.7722 237.346 33.3178 236.261 33.7075C235.177 34.0713 233.912 34.2271 232.466 34.1752H203.764Z" fill="white"/></svg></div>
+    <span class="hdr-title">Аналитика</span>
+    <div class="hdr-btn" onclick="showToast('Экспорт данных...')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </div>
+  </div>
+  <div class="content">
+    <div class="admin-bar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Режим администратора
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val cr">48</div><div class="stat-lbl">Резидентов</div><div class="stat-chg">+3 за месяц</div></div>
+      <div class="stat-card"><div class="stat-val">6</div><div class="stat-lbl">Ивентов в мес.</div><div class="stat-chg">+2</div></div>
+      <div class="stat-card"><div class="stat-val">78%</div><div class="stat-lbl">Посещаемость</div><div class="stat-chg">+12%</div></div>
+      <div class="stat-card"><div class="stat-val">4.8</div><div class="stat-lbl">Ср. оценка</div><div class="stat-chg">+0.2</div></div>
+    </div>
+
+    <div class="sec">Посещаемость по месяцам</div>
+    <div class="card">
+      <div class="fs12 c2" style="margin-bottom:12px">Уникальные участники</div>
+      <div class="chart" style="height:90px">
+        <div class="bar-w"><div class="bar" style="height:50%"></div><div class="bar-lbl">Янв</div></div>
+        <div class="bar-w"><div class="bar" style="height:62%"></div><div class="bar-lbl">Фев</div></div>
+        <div class="bar-w"><div class="bar" style="height:45%"></div><div class="bar-lbl">Мар</div></div>
+        <div class="bar-w"><div class="bar" style="height:78%"></div><div class="bar-lbl">Апр</div></div>
+        <div class="bar-w"><div class="bar on" style="height:100%"></div><div class="bar-lbl">Май</div></div>
+        <div class="bar-w"><div class="bar" style="height:0%"></div><div class="bar-lbl">Июн</div></div>
+      </div>
+    </div>
+
+    <div class="sec">Топ резидентов</div>
+    <div class="card">
+      <div class="li">
+        <div style="font-size:15px;font-weight:700;color:var(--red);min-width:18px;text-align:center">1</div>
+        <div class="ava ava-sm">МА</div>
+        <div class="li-info"><div class="li-title">Михаил Алиев</div><div class="li-sub">12 ивентов</div></div>
+        <span class="badge b-gold">Топ</span>
+      </div>
+      <div class="li">
+        <div style="font-size:15px;font-weight:700;color:var(--text2);min-width:18px;text-align:center">2</div>
+        <div class="ava ava-sm" style="background:rgba(74,158,255,.15);color:#4A9EFF">ЕС</div>
+        <div class="li-info"><div class="li-title">Елена Смирнова</div><div class="li-sub">10 ивентов</div></div>
+      </div>
+      <div class="li">
+        <div style="font-size:15px;font-weight:700;color:var(--text3);min-width:18px;text-align:center">3</div>
+        <div class="ava ava-sm">АК</div>
+        <div class="li-info"><div class="li-title">Алексей Козлов</div><div class="li-sub">8 ивентов</div></div>
+      </div>
+      <div class="li">
+        <div style="font-size:15px;font-weight:700;color:var(--text3);min-width:18px;text-align:center">4</div>
+        <div class="ava ava-sm" style="background:rgba(155,89,182,.2);color:#9B59B6">ДП</div>
+        <div class="li-info"><div class="li-title">Дарья Петрова</div><div class="li-sub">7 ивентов</div></div>
+      </div>
+    </div>
+
+    <div class="sec">По ивентам</div>
+    <div class="card">
+      <div class="li">
+        <div style="width:36px;height:36px;background:var(--bg3);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.6"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+        </div>
+        <div class="li-info"><div class="li-title">Силовой марафон</div><div class="li-sub">12 мая · 18 участников</div></div>
+        <span class="badge b-red">100%</span>
+      </div>
+      <div class="li">
+        <div style="width:36px;height:36px;background:var(--bg3);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="li-info"><div class="li-title">Стратегическая сессия</div><div class="li-sub">20 мая · 14 участников</div></div>
+        <span class="badge b-gray">78%</span>
+      </div>
+      <div class="li">
+        <div style="width:36px;height:36px;background:var(--bg3);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.6"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        </div>
+        <div class="li-info"><div class="li-title">Мастеркласс</div><div class="li-sub">25 мая · 11 участников</div></div>
+        <span class="badge b-gray">61%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ЭКРАН: АНОНСЫ (ADMIN) ══ -->
+<div class="screen" id="screen-announce">
+  <div class="hdr">
+    <div class="hdr-logo"><svg viewBox="0 0 254 35" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:18px"><path d="M8.7924 34.1752H0V5.14151H33.078V11.1431H33.0393V34.1752H24.2081V11.1431H8.7924V34.1752Z" fill="white"/><path d="M229.638 28.1736C231.523 28.2256 232.427 27.3032 232.349 25.4066C232.427 23.536 231.523 22.6267 229.638 22.6786H212.557V28.1736H229.638ZM212.557 11.1431V16.677H228.128C230.013 16.729 230.916 15.8067 230.839 13.9101C230.916 12.0135 230.013 11.0911 228.128 11.1431H212.557ZM203.764 34.1752V5.14151H230.955C233.847 5.08955 236.016 5.79104 237.462 7.24597C238.934 8.7009 239.67 10.6754 239.67 13.1696C239.67 14.8584 239.425 16.1834 238.934 17.1447C238.443 18.106 237.759 18.8464 236.881 19.3661C238.198 19.7298 239.244 20.4313 240.019 21.4705C240.793 22.4838 241.181 24.0426 241.181 26.1471C241.181 27.3942 241 28.5243 240.638 29.5376C240.277 30.5249 239.722 31.3692 238.973 32.0707C238.25 32.7722 237.346 33.3178 236.261 33.7075C235.177 34.0713 233.912 34.2271 232.466 34.1752H203.764Z" fill="white"/></svg></div>
+    <span class="hdr-title">Анонсы</span>
+    <div style="width:34px"></div>
+  </div>
+  <div class="content">
+    <div class="admin-bar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Режим администратора
+    </div>
+
+    <div class="sec">Куда отправить</div>
+    <div class="ann-tgt sel" id="tgt-group" onclick="this.classList.toggle('sel')">
+      <div class="ann-check">&#10003;</div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <div style="flex:1"><div class="fs13 fw7">Группа резидентов</div><div class="fs12 c2">48 участников</div></div>
+    </div>
+    <div class="ann-tgt sel" id="tgt-channel" onclick="this.classList.toggle('sel')">
+      <div class="ann-check">&#10003;</div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="1.6"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      <div style="flex:1"><div class="fs13 fw7">Канал анонсов</div><div class="fs12 c2">212 подписчиков</div></div>
+    </div>
+
+    <div class="sec">Сообщение</div>
+    <div class="inp-grp">
+      <div class="inp-lbl">Заголовок</div>
+      <input class="inp" placeholder="Название ивента или анонса..." id="ann-title">
+    </div>
+    <div class="inp-grp">
+      <div class="inp-lbl">Текст анонса</div>
+      <textarea class="inp" rows="4" placeholder="Детали, дата, место..." id="ann-text"></textarea>
+    </div>
+
+    <div class="sec">Предпросмотр</div>
+    <div class="card" style="border-color:rgba(232,25,44,.2);background:var(--red3)">
+      <div class="flex gap8" style="margin-bottom:8px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <div style="font-size:11px;font-weight:600;color:var(--red);letter-spacing:.5px">ПРОРЫВ · АНОНС</div>
+      </div>
+      <div id="prev-title" style="font-size:14px;font-weight:700;margin-bottom:4px">Заголовок анонса</div>
+      <div id="prev-text" style="font-size:12px;color:var(--text2);line-height:1.5">Текст вашего сообщения появится здесь...</div>
+    </div>
+
+    <div class="mt16">
+      <button class="btn btn-primary" onclick="sendAnnounce()">Отправить анонс</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TABS ══ -->
+<div class="tabs">
+  <div class="tab active" id="tab-eco" onclick="goTab('eco')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    <span>Клуб</span>
+  </div>
+  <div class="tab" id="tab-events" onclick="goTab('events')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Календарь</span>
+  </div>
+  <div class="tab" id="tab-profile" onclick="goTab('profile')">
+    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>Профиль</span>
+  </div>
+  <div class="tab admin-only" id="tab-analytics" onclick="goTab('analytics')" style="display:none">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Аналитика</span>
+  </div>
+  <div class="tab admin-only" id="tab-announce" onclick="goTab('announce')" style="display:none">
+    <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    <span>Анонсы</span>
+  </div>
+</div>
+
+<!-- ══ MODALS ══ -->
+<div class="overlay" id="modal-event-detail">
+  <div class="modal"><div class="modal-handle"></div><div id="ev-detail-body"></div></div>
+</div>
+<div class="overlay" id="modal-add-event">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Новый ивент</div>
+    <div class="inp-grp"><div class="inp-lbl">Название</div><input class="inp" id="new-name" placeholder="Силовой марафон..."></div>
+    <div class="inp-grp"><div class="inp-lbl">Дата и время</div><input class="inp" type="datetime-local" id="new-date"></div>
+    <div class="inp-grp"><div class="inp-lbl">Место</div><input class="inp" id="new-loc" placeholder="Локация..."></div>
+    <div class="inp-grp"><div class="inp-lbl">Описание</div><textarea class="inp" rows="3" id="new-desc" placeholder="О чём ивент..."></textarea></div>
+    <div class="inp-grp"><div class="inp-lbl">Макс. участников</div><input class="inp" type="number" id="new-max" placeholder="20"></div>
+    <button class="btn btn-primary mt12" onclick="createEvent()">Создать ивент</button>
+    <button class="btn btn-sec mt8" onclick="closeModal('modal-add-event')">Отмена</button>
+  </div>
+</div>
+<div class="overlay" id="modal-edit-profile">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Редактировать профиль</div>
+    <div class="inp-grp"><div class="inp-lbl">ФИО</div><input class="inp" value="Алексей Козлов"></div>
+    <div class="inp-grp"><div class="inp-lbl">Телефон</div><input class="inp" value="+7 900 123-45-67"></div>
+    <div class="inp-grp"><div class="inp-lbl">Telegram</div><input class="inp" value="@alex_kozlov"></div>
+    <div class="inp-grp"><div class="inp-lbl">Instagram</div><input class="inp" value="@alex.k"></div>
+    <div class="inp-grp"><div class="inp-lbl">LinkedIn</div><input class="inp" value="alexey-kozlov"></div>
+    <button class="btn btn-primary mt12" onclick="closeModal('modal-edit-profile');showToast('Профиль сохранён')">Сохранить</button>
+    <button class="btn btn-sec mt8" onclick="closeModal('modal-edit-profile')">Отмена</button>
+  </div>
+</div>
+<div class="overlay" id="modal-eco">
+  <div class="modal"><div class="modal-handle"></div><div id="eco-body"></div><button class="btn btn-sec mt12" onclick="closeModal('modal-eco')">Закрыть</button></div>
+</div>
+<div class="overlay" id="modal-attendees">
+  <div class="modal"><div class="modal-handle"></div><div class="modal-title">Участники</div><div id="att-body"></div><button class="btn btn-sec mt12" onclick="closeModal('modal-attendees')">Закрыть</button></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+<style>
+/* ── SKELETON ── */
+@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+.skel{
+  background:linear-gradient(90deg,var(--bg3) 25%,var(--bg4) 50%,var(--bg3) 75%);
+  background-size:800px 100%;
+  animation:shimmer 1.4s infinite;
+  border-radius:8px;
+}
+.skel-line{height:13px;margin-bottom:8px}
+.skel-line.sm{height:10px;width:60%}
+.skel-card{height:80px;border-radius:14px;margin-bottom:8px}
+.skel-thumb{width:72px;height:72px;border-radius:10px;flex-shrink:0}
+.skel-circle{width:36px;height:36px;border-radius:50%;flex-shrink:0}
+
+/* ── PODCAST CARD ── */
+.pod-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;
+  display:flex;gap:12px;padding:12px;
+  cursor:pointer;transition:all .2s;margin-bottom:8px;
+}
+.pod-card:active{transform:scale(.985);opacity:.85}
+.pod-thumb{
+  width:72px;height:72px;border-radius:10px;
+  object-fit:cover;flex-shrink:0;background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;
+}
+.pod-play{
+  width:28px;height:28px;background:var(--red);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-left:auto;align-self:center;
+}
+</style>
+
+<script>
+// ── CONFIG ─────────────────────────────────────────────
+const API_BASE = window.location.hostname === 'localhost'
+  ? 'http://localhost:3001'
+  : 'https://your-backend.railway.app'; // ← замените на ваш URL после деплоя
+
+// YouTube — ПРОРЫВ™ | МУЖСКОЙ КЛУБ
+const YT_CHANNEL_ID = 'UCySV3OfW8V83ISTu-8IfVNQ';
+const YT_CHANNEL_URL = 'https://www.youtube.com/@strongmen_club';
+// Опционально: вставьте YT API ключ сюда для прямой загрузки без бэкенда
+// Получить: console.cloud.google.com → YouTube Data API v3 → Credentials
+const YT_API_KEY_DIRECT = ''; // оставьте пустым если используете бэкенд
+
+const IS_ADMIN = new URLSearchParams(location.search).has('admin');
+
+// ── STATE ──
+let EVENTS    = [];
+let RESIDENTS = [];
+let PODCASTS  = [];
+let TG_USER   = null;
+let TG_INIT_DATA = '';
+
+const MONTHS     = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+
+const now = new Date();
+let calYear  = now.getFullYear();
+let calMonth = now.getMonth();
+let selDay   = null;
+let evFilter = 'all';
+
+// ── API HELPER ──────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = {
+    method: method || 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-telegram-init-data': TG_INIT_DATA,
+    },
+  };
+  if(body) opts.body = JSON.stringify(body);
+  try {
+    const res  = await fetch(API_BASE + path, opts);
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || res.statusText);
+    return data;
+  } catch(err) {
+    console.error(`API ${method} ${path}:`, err);
+    throw err;
+  }
+}
+
+// ── SKELETON HELPERS ────────────────────────────────────
+function skelCards(n=3){
+  return Array(n).fill(0).map(()=>`
+    <div class="skel skel-card"></div>`).join('');
+}
+function skelList(n=4){
+  return Array(n).fill(0).map(()=>`
+    <div class="flex gap12" style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div class="skel skel-circle"></div>
+      <div style="flex:1">
+        <div class="skel skel-line" style="width:55%"></div>
+        <div class="skel skel-line sm"></div>
+      </div>
+    </div>`).join('');
+}
+function skelPodcasts(n=4){
+  return Array(n).fill(0).map(()=>`
+    <div class="flex gap12" style="padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;margin-bottom:8px">
+      <div class="skel skel-thumb"></div>
+      <div style="flex:1">
+        <div class="skel skel-line" style="width:80%"></div>
+        <div class="skel skel-line sm"></div>
+        <div class="skel skel-line" style="width:40%;margin-top:4px"></div>
+      </div>
+    </div>`).join('');
+}
+
+// ── INIT ──────────────────────────────────────────────
+async function init(){
+  const tg = window.Telegram?.WebApp;
+  if(tg){ tg.ready(); tg.expand(); TG_INIT_DATA = tg.initData || ''; TG_USER = tg.initDataUnsafe?.user; }
+
+  // Auth через бэкенд
+  let isAdmin = IS_ADMIN; // fallback для dev
+  try {
+    const auth = await api('POST','/api/auth');
+    TG_USER  = auth.user;
+    isAdmin  = auth.isAdmin;
+  } catch{ /* dev mode — используем URL param */ }
+
+  if(isAdmin){
+    document.querySelectorAll('.admin-only').forEach(el=>el.style.display='flex');
+    document.getElementById('admin-add-btn').style.display='flex';
+    document.getElementById('no-add-btn').style.display='none';
+  }
+
+  renderCal();
+  await loadEvents();
+  setupPreview();
+}
+
+// ── TABS ──
+function goTab(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  // Ленивая загрузка при первом переходе
+  if(name==='eco' && !PODCASTS.length)   loadPodcasts();
+  if(name==='eco' && !RESIDENTS.length)  { /* loaded on demand in openEco */ }
+}
+
+// ── LOAD: Events ──
+async function loadEvents(){
+  document.getElementById('events-list').innerHTML = skelCards(3);
+  try {
+    const data = await api('GET','/api/events');
+    EVENTS = (data.events||[]).map(e=>({
+      ...e, reg:e.registeredCount, mine:e.isMine,
+      loc:e.location, time:e.time||'18:00',
+    }));
+  } catch {
+    // Fallback на моковые данные если бэкенд недоступен
+    EVENTS = [
+      {id:1,title:'Силовой марафон',date:'2025-05-12',time:'19:00',loc:'CrossFit Arena',desc:'Интенсивная тренировка.',max:20,reg:18,mine:false,tags:['Спорт']},
+      {id:2,title:'Стратегическая сессия',date:'2025-05-20',time:'18:00',loc:'Коворкинг "Точка"',desc:'Личные стратегии на квартал.',max:15,reg:14,mine:false,tags:['Бизнес']},
+      {id:3,title:'Demo Day',date:'2025-06-01',time:'16:00',loc:'Tech Hub',desc:'Презентации проектов резидентов.',max:50,reg:32,mine:false,tags:['Проекты']},
+    ];
+  }
+  renderCal();
+  renderEvents();
+}
+
+// ── LOAD: Residents (Telegram Group) ──
+async function loadResidents(container){
+  container.innerHTML = skelList(5);
+  try {
+    const data = await api('GET','/api/residents');
+    RESIDENTS = data.residents || [];
+    renderResidents(container);
+  } catch(err){
+    container.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px">
+      Не удалось загрузить резидентов.<br>Проверьте подключение.
+    </div>`;
+  }
+}
+
+function renderResidents(container){
+  if(!RESIDENTS.length){ container.innerHTML='<div class="c3" style="text-align:center;padding:20px;font-size:13px">Резиденты не найдены</div>'; return; }
+  container.innerHTML = RESIDENTS.map((r,i)=>{
+    const name = [r.firstName, r.lastName].filter(Boolean).join(' ') || r.username || 'Участник';
+    const initials = name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+    const roleLabel = r.role==='sergeant'?'Сержант':r.role==='recruit'?'Рекрут':'Рядовой';
+    const roleBadge = r.role==='sergeant'?'b-gold':r.role==='recruit'?'b-white':'b-red';
+    return `<div class="li">
+      <div class="ava ava-sm" style="background:hsl(${(i*47)%360},45%,25%);color:hsl(${(i*47)%360},80%,70%)">${initials}</div>
+      <div class="li-info">
+        <div class="li-title">${name}</div>
+        <div class="li-sub">${r.username ? '@'+r.username : ''} · ${r.eventsCount||0} ивентов</div>
+      </div>
+      <span class="badge ${roleBadge}">${roleLabel}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── LOAD: Podcasts (YouTube RSS → без API-ключа) ──
+
+async function loadPodcasts(){
+  const el = document.getElementById('podcasts-list');
+  if(!el) return;
+  el.innerHTML = skelPodcasts(4);
+
+  // Путь 1: прямой YouTube Data API (если задан ключ в конфиге)
+  if(YT_API_KEY_DIRECT) {
+    try {
+      PODCASTS = await fetchYouTubeDirect(YT_API_KEY_DIRECT);
+      renderPodcasts(el); return;
+    } catch(e){ console.warn('YT direct API failed:', e); }
+  }
+
+  // Путь 2: через бэкенд
+  try {
+    const data = await api('GET','/api/podcasts');
+    PODCASTS = data.podcasts || [];
+    if(PODCASTS.length){ renderPodcasts(el); return; }
+  } catch{ /* бэкенд недоступен — идём через RSS */ }
+
+  // Путь 3: YouTube RSS → JSON через rss2json.com (бесплатно, без ключа, даёт превью)
+  try {
+    const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${YT_CHANNEL_ID}`;
+    const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}&count=20`;
+    const res  = await fetch(apiUrl, { signal: AbortSignal.timeout(8000) });
+    const data = await res.json();
+
+    if(data.status !== 'ok' || !data.items?.length) throw new Error('rss2json failed');
+
+    PODCASTS = data.items.map(item => {
+      // Извлекаем videoId из ссылки
+      const videoId = item.link?.match(/v=([^&]+)/)?.[1] || item.guid?.match(/([A-Za-z0-9_-]{11})$/)?.[1] || '';
+      const pubDate = item.pubDate || '';
+      const dateStr = pubDate
+        ? new Date(pubDate).toLocaleDateString('ru', {day:'numeric', month:'long', year:'numeric'})
+        : '';
+
+      // rss2json даёт thumbnail напрямую, плюс стандартный YouTube URL
+      const thumbnail = item.thumbnail
+        || item.enclosure?.link
+        || (videoId ? `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg` : '');
+
+      return {
+        id:          videoId,
+        title:       item.title || '',
+        thumbnail,
+        publishedAt: pubDate,
+        dateStr,
+        viewCount:   0,
+        viewStr:     '',
+        url:         item.link || `https://www.youtube.com/watch?v=${videoId}`,
+        duration:    '—',
+      };
+    }).filter(p => p.id && p.title);
+
+    if(PODCASTS.length){ renderPodcasts(el); return; }
+    throw new Error('empty');
+  } catch(err){
+    // Путь 4: финальный fallback — кнопка-ссылка на канал
+    el.innerHTML = `
+      <div style="text-align:center;padding:16px 0 8px">
+        <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.5">
+          Видео временно недоступны.<br>Смотрите на YouTube канале:
+        </div>
+        <div class="card card-press" onclick="openYouTube('${YT_CHANNEL_URL}')">
+          <div class="flex gap12" style="align-items:center">
+            <div style="width:44px;height:44px;background:var(--red2);border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="var(--red)"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+            <div class="f1">
+              <div class="fw7 fs13">ПРОРЫВ™ | МУЖСКОЙ КЛУБ</div>
+              <div class="fs12 c2">@strongmen_club</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
+// Прямой запрос к YouTube Data API v3 (если задан YT_API_KEY_DIRECT)
+async function fetchYouTubeDirect(apiKey) {
+  const searchUrl = `https://www.googleapis.com/youtube/v3/search?` +
+    `channelId=${YT_CHANNEL_ID}&part=snippet&order=date&type=video&maxResults=20&key=${apiKey}`;
+  const searchRes  = await fetch(searchUrl);
+  const searchData = await searchRes.json();
+  if(searchData.error) throw new Error(searchData.error.message);
+
+  const podcasts = (searchData.items||[]).map(item => ({
+    id:          item.id.videoId,
+    title:       item.snippet.title,
+    thumbnail:   item.snippet.thumbnails?.medium?.url,
+    publishedAt: item.snippet.publishedAt,
+    dateStr:     new Date(item.snippet.publishedAt).toLocaleDateString('ru',{day:'numeric',month:'long'}),
+    url:         `https://www.youtube.com/watch?v=${item.id.videoId}`,
+    duration:'—', viewCount:0, viewStr:'',
+  }));
+
+  if(podcasts.length) {
+    const ids = podcasts.map(p=>p.id).join(',');
+    const statsRes  = await fetch(`https://www.googleapis.com/youtube/v3/videos?id=${ids}&part=contentDetails,statistics&key=${apiKey}`);
+    const statsData = await statsRes.json();
+    const map = {};
+    (statsData.items||[]).forEach(v => {
+      const iso = v.contentDetails?.duration||'';
+      const m   = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+      const h=parseInt(m?.[1]||0), min=parseInt(m?.[2]||0), s=parseInt(m?.[3]||0);
+      const dur = h>0 ? `${h}:${String(min).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${min}:${String(s).padStart(2,'0')}`;
+      const vc  = parseInt(v.statistics?.viewCount||0);
+      map[v.id] = { duration: dur, viewCount: vc, viewStr: vc>1000?(vc/1000).toFixed(1)+'K':vc>0?vc+'':'' };
+    });
+    podcasts.forEach(p => { const s=map[p.id]||{}; Object.assign(p,s); });
+  }
+  return podcasts;
+}
+
+function renderPodcasts(el){
+  if(!PODCASTS.length){ el.innerHTML='<div class="c3" style="text-align:center;padding:20px;font-size:13px">Видео не найдены</div>'; return; }
+  el.innerHTML = PODCASTS.map(p=>{
+    const meta = [p.duration !== '—' ? p.duration : null, p.viewStr ? p.viewStr+' просм.' : null, p.dateStr].filter(Boolean).join(' · ');
+    return `<div class="pod-card" onclick="openYouTube('${p.url}')">
+      <div class="pod-thumb">
+        <img src="${p.thumbnail}" style="width:100%;height:100%;object-fit:cover;border-radius:10px" loading="lazy"
+             onerror="this.style.display='none';this.parentNode.innerHTML='<svg width=24 height=24 viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'var(--red)\\' stroke-width=\\'1.6\\'><polygon points=\\'5 3 19 12 5 21 5 3\\'/></svg>'">
+      </div>
+      <div style="flex:1;min-width:0">
+        <div class="fw7 fs13" style="line-height:1.35;margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${p.title}</div>
+        <div class="fs12 c2">${meta}</div>
+      </div>
+      <div class="pod-play">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openYouTube(url){
+  if(window.Telegram?.WebApp){ Telegram.WebApp.openLink(url); }
+  else { window.open(url,'_blank'); }
+}
+
+// ── CALENDAR ──
+function renderCal(){
+  document.getElementById('cal-month-label').textContent = MONTHS[calMonth]+' '+calYear;
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const prevDays = new Date(calYear, calMonth, 0).getDate();
+  const startOffset = (firstDay === 0) ? 6 : firstDay - 1;
+
+  const eventDays = new Set(
+    EVENTS.filter(e=>e.date&&e.date.startsWith(calYear+'-'+(String(calMonth+1).padStart(2,'0'))))
+          .map(e=>parseInt(e.date.split('-')[2]))
+  );
+
+  const today = new Date();
+  const todayMark = (today.getFullYear()===calYear && today.getMonth()===calMonth) ? today.getDate() : -1;
+
+  let html = '';
+  for(let i=0;i<startOffset;i++) html += `<div class="cal-day other">${prevDays-startOffset+i+1}</div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const cls=['cal-day',d===todayMark?'today':'',eventDays.has(d)?'has-event':'',selDay===d?'selected':''].filter(Boolean).join(' ');
+    html += `<div class="${cls}" onclick="selectDay(${d})">${d}</div>`;
+  }
+  const rem = (7-(startOffset+daysInMonth)%7)%7;
+  for(let i=1;i<=rem;i++) html += `<div class="cal-day other">${i}</div>`;
+  document.getElementById('cal-days').innerHTML = html;
+}
+
+function calNav(dir){
+  calMonth += dir;
+  if(calMonth>11){calMonth=0;calYear++;}
+  if(calMonth<0){calMonth=11;calYear--;}
+  selDay=null;
+  renderCal();
+  renderEvents();
+}
+
+function selectDay(d){
+  selDay = selDay===d ? null : d;
+  renderCal();
+  renderEvents();
+}
+
+// ── EVENTS ──
+function renderEvents(){
+  let list = [...EVENTS];
+  if(selDay){
+    const ds = calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(selDay).padStart(2,'0');
+    list = list.filter(e=>e.date===ds);
+  }
+  if(evFilter==='mine') list=list.filter(e=>e.mine);
+  if(evFilter==='free') list=list.filter(e=>e.reg<e.max);
+
+  if(!list.length){
+    document.getElementById('events-list').innerHTML=`<div style="text-align:center;padding:32px 16px;color:var(--text3);font-size:14px">${selDay?'Ивентов в этот день нет':'Ивентов нет'}</div>`;
+    return;
+  }
+  document.getElementById('events-list').innerHTML = list.map(e=>{
+    const [y,m,d]=e.date.split('-');
+    const dateStr=`${parseInt(d)} ${MONTHS_GEN[parseInt(m)-1]}, ${e.time}`;
+    const pct=Math.round(e.reg/e.max*100);
+    return `<div class="ev-card" onclick="openEvent(${e.id})">
+      <div class="ev-stripe"></div>
+      <div class="ev-body">
+        <div class="ev-date">${dateStr}</div>
+        <div class="ev-title">${e.title}</div>
+        <div class="ev-meta">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          ${e.loc}
+          &nbsp;&nbsp;
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          ${e.reg}/${e.max}
+        </div>
+        <div class="prog mt8"><div class="prog-fill" style="width:${pct}%"></div></div>
+        <div class="flex gap8 mt8">
+          ${(e.tags||[]).map(t=>`<span class="badge b-gray">${t}</span>`).join('')}
+          ${e.mine?`<span class="badge b-red">Записан</span>`:''}
+          ${e.reg>=e.max&&!e.mine?`<span class="badge b-gray">Полный сбор</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterEv(el,type){
+  evFilter=type;
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderEvents();
+}
+
+function openEvent(id){
+  const e=EVENTS.find(ev=>ev.id===id);
+  const [y,m,d]=e.date.split('-');
+  const dateStr=`${parseInt(d)} ${MONTHS_GEN[parseInt(m)-1]} ${y}, ${e.time}`;
+  const pct=Math.round(e.reg/e.max*100);
+  document.getElementById('ev-detail-body').innerHTML=`
+    <div class="modal-title">${e.title}</div>
+    <div style="font-size:12px;color:var(--red);font-weight:600;margin-bottom:12px">${dateStr}</div>
+    <div class="card" style="margin-bottom:12px;cursor:default">
+      <div class="li" style="padding:8px 0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <div class="li-info"><div style="font-size:13px">${e.loc}</div></div>
+      </div>
+      <div class="li" style="padding:8px 0;border-bottom:none">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <div class="li-info">
+          <div class="flex jb" style="margin-bottom:6px"><span style="font-size:13px">Участники</span><span style="font-size:13px;font-weight:700">${e.reg}/${e.max}</span></div>
+          <div class="prog"><div class="prog-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:16px">${e.desc}</div>
+    ${IS_ADMIN?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+      <button class="btn btn-sec btn-sm" onclick="showAttendees(${id})">Участники</button>
+      <button class="btn btn-sec btn-sm" onclick="closeModal('modal-event-detail');showToast('Редактирование...')">Изменить</button>
+    </div>`:''}
+    ${!e.mine&&e.reg<e.max?`<button class="btn btn-primary" onclick="regEvent(${id})">Записаться</button>`
+    :e.mine?`<button class="btn btn-ghost" onclick="unregEvent(${id})">Отменить запись</button>`
+    :`<button class="btn btn-sec" disabled style="opacity:.4">Мест нет</button>`}
+    <button class="btn btn-sec mt8" onclick="closeModal('modal-event-detail')">Закрыть</button>
+  `;
+  openModal('modal-event-detail');
+}
+
+async function regEvent(id){
+  const e=EVENTS.find(ev=>ev.id===id);
+  try {
+    const r = await api('POST',`/api/events/${id}/register`);
+    e.mine=r.registered; e.reg=r.count;
+  } catch { e.mine=true; e.reg++; } // optimistic fallback
+  closeModal('modal-event-detail'); renderEvents(); renderCal();
+  showToast('Вы записаны на «'+e.title+'»');
+  if(window.Telegram?.WebApp) Telegram.WebApp.HapticFeedback.notificationOccurred('success');
+}
+async function unregEvent(id){
+  const e=EVENTS.find(ev=>ev.id===id);
+  try {
+    const r = await api('POST',`/api/events/${id}/register`);
+    e.mine=r.registered; e.reg=r.count;
+  } catch { e.mine=false; e.reg--; }
+  closeModal('modal-event-detail'); renderEvents(); renderCal();
+  showToast('Запись отменена');
+}
+
+async function showAttendees(id){
+  document.getElementById('att-body').innerHTML = skelList(3);
+  closeModal('modal-event-detail'); openModal('modal-attendees');
+  try {
+    const data = await api('GET',`/api/events/${id}/attendees`);
+    document.getElementById('att-body').innerHTML = (data.attendees||[]).map((a,i)=>`
+      <div class="li">
+        <div class="ava ava-sm" style="background:hsl(${i*60},50%,25%);color:hsl(${i*60},80%,70%)">${a.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
+        <div class="li-info"><div class="li-title">${a.name}</div><div class="li-sub">${a.username?'@'+a.username:''}</div></div>
+        <span class="badge b-red">+</span>
+      </div>`).join('') || '<div class="c3" style="text-align:center;padding:20px">Пусто</div>';
+  } catch {
+    document.getElementById('att-body').innerHTML='<div class="c3" style="text-align:center;padding:20px;font-size:13px">Ошибка загрузки</div>';
+  }
+}
+
+async function createEvent(){
+  const title=document.getElementById('new-name').value;
+  if(!title){showToast('Введите название');return;}
+  const dt = document.getElementById('new-date').value;
+  const [date,time] = dt ? dt.split('T') : ['','18:00'];
+  try {
+    const data = await api('POST','/api/events',{
+      title, date, time: time?.slice(0,5)||'18:00',
+      location: document.getElementById('new-loc').value,
+      desc:     document.getElementById('new-desc').value,
+      max:      parseInt(document.getElementById('new-max').value)||20,
+    });
+    EVENTS.push({...data.event, reg:0, mine:false, loc:data.event.location});
+    renderCal(); renderEvents();
+  } catch { EVENTS.push({id:Date.now(),title,date,time:'18:00',loc:'',desc:'',max:20,reg:0,mine:false,tags:[]}); renderCal(); renderEvents(); }
+  closeModal('modal-add-event');
+  showToast('Ивент «'+title+'» создан');
+}
+
+// ── ECOSYSTEM ──
+async function openEco(type){
+  let html='';
+  if(type==='partners'){
+    html=`<div class="modal-title">Партнёры</div>`+
+    [['TechStart','Акселератор стартапов'],['GymPro','Фитнес-сеть'],['MediaHub','Медиа-продакшн'],['LegalPro','Юридическое сопровождение']].map(([n,d])=>`
+      <div class="card card-press mt8" onclick="showToast('Переходим к партнёру...')">
+        <div class="flex gap12"><div style="width:40px;height:40px;background:var(--bg3);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div class="f1"><div class="fw7 fs13">${n}</div><div class="fs12 c2">${d}</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>`).join('');
+  } else if(type==='residents'){
+    html=`<div class="modal-title">Резиденты</div><div id="eco-residents-body">${skelList(5)}</div>`;
+    document.getElementById('eco-body').innerHTML=html;
+    openModal('modal-eco');
+    await loadResidents(document.getElementById('eco-residents-body'));
+    return;
+  } else if(type==='merch'){
+    html=`<div class="modal-title">Мерч</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    ${['Футболка','Худи','Кепка','Шейкер','Блокнот','Носки'].map((item,i)=>`
+      <div class="card card-press" onclick="showToast('Добавлено в корзину')">
+        <div style="height:60px;background:var(--bg3);border-radius:9px;margin-bottom:8px;display:flex;align-items:center;justify-content:center">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.6"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        </div>
+        <div class="fs13 fw7">${item}</div>
+        <div style="font-size:11px;color:var(--red);margin-top:3px">${(i+1)*499} ₽</div>
+      </div>`).join('')}</div>`;
+  } else if(type==='podcasts'){
+    html=`<div class="modal-title">Подкасты · ПРОРЫВ</div><div id="podcasts-list">${skelPodcasts(4)}</div>`;
+    document.getElementById('eco-body').innerHTML=html;
+    openModal('modal-eco');
+    if(PODCASTS.length){ renderPodcasts(document.getElementById('podcasts-list')); return; }
+    await loadPodcasts();
+    return;
+  }
+  document.getElementById('eco-body').innerHTML=html;
+  openModal('modal-eco');
+}
+
+// ── ANNOUNCE ──
+function setupPreview(){
+  const t=document.getElementById('ann-title');
+  const x=document.getElementById('ann-text');
+  if(!t||!x)return;
+  t.addEventListener('input',()=>document.getElementById('prev-title').textContent=t.value||'Заголовок анонса');
+  x.addEventListener('input',()=>document.getElementById('prev-text').textContent=x.value||'Текст вашего сообщения появится здесь...');
+}
+
+async function sendAnnounce(){
+  const title=document.getElementById('ann-title')?.value;
+  const text=document.getElementById('ann-text')?.value;
+  if(!title||!text){showToast('Заполните заголовок и текст');return;}
+  const targets=[];
+  if(document.getElementById('tgt-group')?.classList.contains('sel')) targets.push('group');
+  if(document.getElementById('tgt-channel')?.classList.contains('sel')) targets.push('channel');
+  if(!targets.length){showToast('Выберите хотя бы один канал');return;}
+  try {
+    await api('POST','/api/announce',{title,text,targets});
+    showToast('Анонс отправлен!');
+    if(window.Telegram?.WebApp) Telegram.WebApp.HapticFeedback.notificationOccurred('success');
+  } catch {
+    showToast('Ошибка отправки. Проверьте бот-токен.');
+  }
+}
+
+// ── MODALS ──
+function openModal(id){
+  const el=document.getElementById(id);el.classList.add('open');
+  el.onclick=e=>{if(e.target===el)closeModal(id);};
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// ── TOAST ──
+let tt;
+function showToast(msg){
+  clearTimeout(tt);
+  document.getElementById('toast-msg').textContent=msg;
+  const t=document.getElementById('toast');t.classList.add('show');
+  tt=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+init();
+</script>
+</body>
+</html>
